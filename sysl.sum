@@ -1,4 +1,2 @@
-github.com/sysl-lang/nghttp2 v0.5.1 sha256:ebc35b8b146138eea49bf15549bc92751d8c328193f74c3f7a8b6b57707d10f9
 github.com/sysl-lang/nghttp2 v0.5.2 sha256:67c4e6974f83d1814affa1a9c72d729cc74a0e9f898f641e33ddc85e7c284614
-github.com/sysl-lang/openssl v0.2.1 sha256:1678db4311c35ff6663e69c9274f793e93c36afe34ddae9a6e62ed32e9dd8af2
-github.com/sysl-lang/openssl v0.2.2 sha256:7d46282764b10255e99c873220d0704982d425635e45632cccd3ace6e6f4d584
+github.com/sysl-lang/openssl v0.2.5 sha256:cd70670dca0ae89f9acaa7bb1223d8c446552c65af086d77978b612f2669c082
