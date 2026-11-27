@@ -17,7 +17,7 @@ package {
 
 dependencies {
   nghttp2 { git = "github.com/sysl-lang/nghttp2", version = "0.5.2" }
-  openssl { git = "github.com/sysl-lang/openssl", version = "0.2.5" }
+  openssl { git = "github.com/sysl-lang/openssl", version = "0.3.0" }
 }
 
 requires {
