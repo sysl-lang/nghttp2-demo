@@ -85,7 +85,7 @@ private settle(cl: &Stream, sv: &Stream)
                 Wants -> ()
             Wants -> ()
 
-    print("the handshake did not settle")
+    println("the handshake did not settle")
     exit(1)
 end settle
 
@@ -127,20 +127,20 @@ private show(who: string, s: &Session)
 
                         line += s"${h.name}: ${h.value}"
 
-                    print(s"  ${who} stream ${id} headers -- ${line}")
+                    println(s"  ${who} stream ${id} headers -- ${line}")
                 Data(id, bytes) ->
-                    print(s"  ${who} stream ${id} body -- ${from_utf8_unchecked(bytes.view())}")
-                StreamEnd(id) -> print(s"  ${who} stream ${id} ended")
-                StreamClose(id, code) -> print(s"  ${who} stream ${id} closed")
-                Settings -> print(s"  ${who} the peer's settings arrived")
+                    println(s"  ${who} stream ${id} body -- ${from_utf8_unchecked(bytes.view())}")
+                StreamEnd(id) -> println(s"  ${who} stream ${id} ended")
+                StreamClose(id, code) -> println(s"  ${who} stream ${id} closed")
+                Settings -> println(s"  ${who} the peer's settings arrived")
                 _ -> ()
             None -> break
 end show
 
 // -- the program ---------------------------------------------------------------------------------
 
-print("TLS 1.3, ALPN and HTTP/2, with no socket in the program")
-print("")
+println("TLS 1.3, ALPN and HTTP/2, with no socket in the program")
+println("")
 
 // **Both ends offer `h2` first.** The server's own order is what decides, which is `sh.sysl.openssl`'s
 // choice and the right one: the server is the end that knows which protocol it serves well.
@@ -158,23 +158,23 @@ var sv_tls = accept(sv_ctx).unwrap()
 
 settle(cl_tls, sv_tls)
 
-print("handshake done")
+println("handshake done")
 
 // **This is the negotiation the whole card was blocked on.** There is no other way to reach HTTP/2
 // over TLS: no upgrade header, no version marker, nothing in the request. Either ALPN said `h2` or
 // this is an HTTP/1.1 connection.
 val chosen = cl_tls.protocol().unwrap_or("(none)")
 
-print(s"ALPN chose ${chosen} at the client, ${sv_tls.protocol().unwrap_or("(none)")} at the server")
+println(s"ALPN chose ${chosen} at the client, ${sv_tls.protocol().unwrap_or("(none)")} at the server")
 
 if chosen != "h2"
-    print("ALPN did not settle on h2, so there is no HTTP/2 to run")
+    println("ALPN did not settle on h2, so there is no HTTP/2 to run")
     exit(1)
 
 // And the same question asked of nghttp2 rather than of OpenSSL, over the wire-format list a TLS
 // library actually exchanges.
-print(s"nghttp2 agrees the list offers h2: ${offers_h2(alpn_list(["h2", "http/1.1"]).unwrap().view())}")
-print("")
+println(s"nghttp2 agrees the list offers h2: ${offers_h2(alpn_list(["h2", "http/1.1"]).unwrap().view())}")
+println("")
 
 var cl_h2 = h2_client().unwrap()
 var sv_h2 = h2_server().unwrap()
@@ -183,20 +183,20 @@ var sv_h2 = h2_server().unwrap()
 carry(cl_h2, cl_tls, sv_tls, sv_h2)
 carry(sv_h2, sv_tls, cl_tls, cl_h2)
 
-print("connection open")
+println("connection open")
 show("server:", sv_h2)
 show("client:", cl_h2)
-print("")
+println("")
 
 val id = cl_h2.request([header(":method", "GET"), header(":scheme", "https"),
     header(":path", "/hello"), header(":authority", "localhost"),
     header("user-agent", "sysl-nghttp2-demo")]).unwrap()
 
-print(s"GET /hello on stream ${id}")
+println(s"GET /hello on stream ${id}")
 
 carry(cl_h2, cl_tls, sv_tls, sv_h2)
 show("server:", sv_h2)
-print("")
+println("")
 
 val body = "Hello from a sysl HTTP/2 server.\n"
 
@@ -205,13 +205,13 @@ sv_h2.respond(id, [header(":status", "200"), header("content-type", "text/plain"
 
 carry(sv_h2, sv_tls, cl_tls, cl_h2)
 
-print("the answer, decrypted and unframed:")
+println("the answer, decrypted and unframed:")
 show("client:", cl_h2)
-print("")
+println("")
 
 // A GOAWAY naming the last stream served, so the peer knows what may be retried and what may not.
 sv_h2.goaway(sv_h2.last_stream()).unwrap()
 
 carry(sv_h2, sv_tls, cl_tls, cl_h2)
 
-print("done")
+println("done")
